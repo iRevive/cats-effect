@@ -143,7 +143,7 @@ object IORuntime extends IORuntimeCompanionPlatform {
         scheduler,
         pollers,
         fiberMonitor,
-        fiberHooks,
+        FiberHooks.withFiberContextTracking(fiberHooks),
         unregisterAndShutdown,
         config,
         metrics)
@@ -174,7 +174,7 @@ object IORuntime extends IORuntimeCompanionPlatform {
       scheduler,
       Nil,
       fiberMonitor,
-      null,
+      FiberHooks.withFiberContextTracking(null),
       shutdown,
       config,
       metrics)
@@ -200,7 +200,7 @@ object IORuntime extends IORuntimeCompanionPlatform {
       scheduler,
       Nil,
       new NoOpFiberMonitor(),
-      null,
+      FiberHooks.withFiberContextTracking(null),
       () => (),
       config,
       metrics)

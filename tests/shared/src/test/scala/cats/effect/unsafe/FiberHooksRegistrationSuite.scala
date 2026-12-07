@@ -22,6 +22,21 @@ import scala.concurrent.duration._
 import java.util.concurrent.atomic.AtomicInteger
 
 class FiberHooksRegistrationSuite extends BaseSuite {
+  real("tracking hooks are installed for builder and direct runtimes") {
+    def check(rt: IORuntime): IO[Unit] = IO {
+      if (IOLocal.isPropagating) assert(rt.fiberHooks eq FiberContextTracking)
+      else assertEquals(rt.fiberHooks, null)
+    }
+
+    Resource.make(IO(IORuntime.builder().build()))(rt => IO(rt.shutdown())).use { base =>
+      Resource
+        .make(
+          IO(IORuntime(base.compute, base.blocking, base.scheduler, () => (), base.config)))(
+          rt => IO(rt.shutdown()))
+        .use(direct => check(base) >> check(direct))
+    }
+  }
+
   real("registered hooks receive callbacks") {
     val resumes = new AtomicInteger
     val changes = new AtomicInteger

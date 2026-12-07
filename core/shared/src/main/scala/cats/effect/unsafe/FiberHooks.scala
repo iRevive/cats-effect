@@ -58,6 +58,12 @@ abstract class FiberHooks {
 
 object FiberHooks {
 
+  // Tracking surrounds user hooks so their callbacks can use unsafeThreadLocal.
+  private[effect] def withFiberContextTracking(hooks: FiberHooks): FiberHooks =
+    if (!IOLocal.isPropagating) hooks
+    else if (hooks eq null) FiberContextTracking
+    else new Pair(FiberContextTracking, hooks)
+
   // Resume and changes run in registration order; suspend runs in reverse.
   private[effect] def compose(hooks: List[FiberHooks]): FiberHooks =
     hooks match {

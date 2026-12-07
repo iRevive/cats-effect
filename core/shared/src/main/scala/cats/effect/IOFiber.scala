@@ -124,10 +124,6 @@ private final class IOFiber[A](
     val hooks = runtime.fiberHooks
     val hooksToken = if (hooks ne null) hooks.onResume(this) else null
 
-    if (TrackFiberContext) {
-      IOFiber.setCurrentIOFiber(this)
-    }
-
     (resumeTag: @switch) match {
       case 0 => execR()
       case 1 => asyncContinueSuccessfulR()
@@ -141,10 +137,6 @@ private final class IOFiber[A](
     }
 
     if (hooks ne null) hooks.onSuspend(hooksToken)
-
-    if (TrackFiberContext) {
-      IOFiber.setCurrentIOFiber(null)
-    }
   }
 
   private[this] def hooksLocalsChange(): Unit = {
@@ -1605,7 +1597,7 @@ private object IOFiber {
       threadLocal.get()
   }
 
-  @static private def setCurrentIOFiber(f: IOFiber[?]): Unit = {
+  @static private[effect] def setCurrentIOFiber(f: IOFiber[?]): Unit = {
     val thread = Thread.currentThread()
     if (thread.isInstanceOf[WorkerThread[?]])
       thread.asInstanceOf[WorkerThread[?]].currentIOFiber = f
